@@ -152,7 +152,7 @@ const schema = {
             <td>
               {pair
                 ? <a href={pair.url}>{pair.label}</a>
-                : <a href={`/compare/?a=${s.slug}`}>Compare →</a>}
+                : <a href={`/compare/?a=${s.slug}`} rel="nofollow">Compare →</a>}
             </td>
           </tr>
         );

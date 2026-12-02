@@ -38,6 +38,8 @@ const cpapNightsDc = formatNights(nightsOfCpap(s, cpapLoad('dc')));
 const cpapNightsHumid = formatNights(nightsOfCpap(s, cpapLoad('humid')));
 const solarFullHrs = solarChargeHours(s);
 const mppt = parseVoltageWindow(s.solar_voltage_range);
+const ah12v = Math.round(s.capacity_wh / 12);
+const PAGE_CONTENT_UPDATED = '2026-12-02';
 
 const bySlug = Object.fromEntries(all.map((x) => [x.slug, x]));
 // Prioritize indexable curated comparisons, and map curated pair URLs for quick compare dropdown.
@@ -76,6 +78,18 @@ const description = metaFromParts([
   `Full specs + runtime & solar calculator.`,
 ]);
 
+const upsAnswer = !s.ups_switchover_ms
+  ? `No — ${s.brand} does not rate this model for automatic UPS/EPS switchover. It can still power a router, laptop, or desktop during an outage, but devices without an internal battery will lose power if wall power cuts out.`
+  : s.ups_switchover_ms <= 10
+    ? `Yes. Its ${s.ups_switchover_ms} ms UPS switchover is fast enough to keep desktop PCs (including Active PFC power supplies), monitors, NAS boxes, and routers running through a power cut without rebooting.`
+    : s.ups_switchover_ms <= 20
+      ? `For routers, modems, CPAPs, and most standard electronics, yes — its ${s.ups_switchover_ms} ms switchover handles those reliably. High-load desktop PCs with sensitive Active PFC power supplies can occasionally reboot at 15–20 ms, where a ≤10 ms unit is safer.`
+      : `Only as an emergency EPS backup, not a reliable desktop PC UPS. Its ${s.ups_switchover_ms} ms switchover is slower than the ~16–20 ms hold-up time of most ATX computer power supplies, so a desktop PC will typically reboot; refrigerators, lamps, and laptops (which have their own battery) are unaffected.`;
+
+const wattageAnswer = s.boost_mode_w && s.boost_mode_w > s.ac_output_w
+  ? `It delivers ${s.ac_output_w.toLocaleString()}W of continuous AC output and up to ${s.ac_surge_w.toLocaleString()}W of brief startup surge for motor or compressor starts. Its ${s.boost_mode_w.toLocaleString()}W boost mode lowers voltage to run simple resistive loads like kettles or space heaters, while sensitive electronics and motors should stay within the ${s.ac_output_w.toLocaleString()}W continuous limit.`
+  : `It delivers ${s.ac_output_w.toLocaleString()}W of continuous AC output and handles up to ${s.ac_surge_w.toLocaleString()}W of brief startup surge for appliances with motors or compressors. Keep steady loads at or below ${s.ac_output_w.toLocaleString()}W so the inverter does not trip.`;
+
 const faq = [
   {
     q: `How long will the ${name} run a refrigerator?`,
@@ -92,6 +106,16 @@ const faq = [
       }]
     : []),
   {
+    q: `Can the ${name} work as a UPS for a desktop PC or router?`,
+    a: upsAnswer,
+    link: { href: GUIDE_URLS.ups, text: `UPS switchover comparison for all ${all.length} models` },
+  },
+  {
+    q: `How many watts can the ${name} run continuously, and what is its surge rating?`,
+    a: wattageAnswer,
+    link: { href: '/calculator/', text: 'Check your appliance load in the calculator' },
+  },
+  {
     q: `Does the ${name} use a LiFePO4 battery?`,
     a: s.chemistry === 'LFP'
       ? `Yes. It uses LiFePO4 (LFP) cells rated for about ${s.cycles_to_80pct.toLocaleString()} cycles to 80% capacity — roughly ${Math.round(s.cycles_to_80pct / 365)}+ years of daily cycling.`
@@ -99,7 +123,7 @@ const faq = [
   },
   {
     q: `What solar panels work with the ${name}?`,
-    a: `Any panel (or array) whose cold-weather open-circuit voltage (Voc) stays inside its ${s.solar_voltage_range} MPPT window and up to ${s.solar_input_w.toLocaleString()}W, connected via ${s.dc_input_connector}. Never exceed ${mppt.max}V Voc — exceeding the voltage ceiling can damage the charge controller.`,
+    a: `Any panel (or array) whose cold-weather open-circuit voltage (Voc) stays inside its ${s.solar_voltage_range} MPPT window and connects via ${s.dc_input_connector}. You can safely overpanel above the ${s.solar_input_w.toLocaleString()}W rating — the MPPT controller simply caps power at ${s.solar_input_w.toLocaleString()}W — but never exceed ${mppt.max}V Voc, as over-voltage can damage the charge controller.`,
     link: { href: GUIDE_URLS.solar, text: 'Solar MPPT compatibility guide' },
   },
   {
@@ -120,7 +144,7 @@ const schema = {
       headline: title,
       description,
       url: new URL(Astro.url.pathname, Astro.site).href,
-      dateModified: db.updated,
+      dateModified: PAGE_CONTENT_UPDATED,
       author: { '@type': 'Organization', name: 'WattLibrary' },
       publisher: { '@type': 'Organization', name: 'WattLibrary' },
     },
@@ -173,7 +197,7 @@ const schema = {
   <h2>Full specifications</h2>
   <div class="tbl"><div class="tbl-scroll"><table>
     <tbody>
-      <tr><th>Battery capacity</th><td>{s.capacity_wh.toLocaleString()} Wh</td></tr>
+      <tr><th>Battery capacity</th><td>{s.capacity_wh.toLocaleString()} Wh <span class="muted">(≈{ah12v.toLocaleString()} Ah at 12V)</span></td></tr>
       <tr><th>Battery chemistry</th><td>{s.chemistry === 'LFP' ? 'LiFePO4 (LFP)' : 'Lithium NMC'} — {s.cycles_to_80pct.toLocaleString()} cycles to 80%</td></tr>
       <tr><th>AC output (continuous)</th><td>{s.ac_output_w.toLocaleString()} W{s.boost_mode_w ? ` (${s.boost_mode_w.toLocaleString()} W in boost mode)` : ''}</td></tr>
       <tr><th>AC output (surge)</th><td>{s.ac_surge_w.toLocaleString()} W</td></tr>
