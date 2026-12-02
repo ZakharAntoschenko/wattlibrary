@@ -28,9 +28,13 @@ const ROUTE_LASTMOD = {
   '/guides/solar-panel-compatibility/': DATA_UPDATED,
 };
 
+const MODEL_PAGE_UPDATED = '2026-12-02T00:00:00.000Z';
+
 function lastmodFor(url) {
   const path = new URL(url).pathname;
-  return ROUTE_LASTMOD[path] ?? DATA_UPDATED;
+  if (ROUTE_LASTMOD[path]) return ROUTE_LASTMOD[path];
+  if (path.startsWith('/power-stations/') && path !== '/power-stations/') return MODEL_PAGE_UPDATED;
+  return DATA_UPDATED;
 }
 
 // Secondary comparison pairs carry noindex, follow; filter them out of the

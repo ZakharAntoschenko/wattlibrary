@@ -148,7 +148,7 @@ const schema = {
       const shareUrl = `${window.location.origin}/compare/?a=${encodeURIComponent(a.slug)}&b=${encodeURIComponent(b.slug)}`;
       linkBar.innerHTML = match && match.curated
         ? `We have a full written verdict for this matchup: <a href="${match.url}"><b>Read ${fn(a)} vs ${fn(b)} →</b></a>`
-        : `<span class="muted">Live comparison · Shareable link:</span> <a href="${shareUrl}">?a=${a.slug}&amp;b=${b.slug}</a>`;
+        : `<span class="muted">Live comparison · Shareable link:</span> <a href="${shareUrl}" rel="nofollow">?a=${a.slug}&amp;b=${b.slug}</a>`;
 
       const fridgeA = a.ac_surge_w >= 900 && a.ac_output_w >= 150 ? (a.capacity_wh * 0.85) / 60 : null;
       const fridgeB = b.ac_surge_w >= 900 && b.ac_output_w >= 150 ? (b.capacity_wh * 0.85) / 60 : null;
