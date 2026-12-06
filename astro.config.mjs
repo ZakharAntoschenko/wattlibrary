@@ -43,6 +43,8 @@ const NOINDEX_PATHS = new Set(
   pairs.filter((p) => p.index !== true).map((p) => `/compare/${p.a}-vs-${p.b}/`)
 );
 
+import cloudflare from "@astrojs/cloudflare";
+
 export default defineConfig({
   site: 'https://wattlibrary.com',
   integrations: [
@@ -55,4 +57,6 @@ export default defineConfig({
     }),
   ],
   trailingSlash: 'always',
+  output: "hybrid",
+  adapter: cloudflare()
 });
