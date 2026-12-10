@@ -15,7 +15,12 @@
     },
     {
       "a": "ecoflow-river-3",
-      "b": "anker-solix-c300"
+      "b": "anker-solix-c300",
+      "index": true,
+      "updated": "2026-12-10",
+      "verdict": "Both pack a 300W pure sine wave inverter, 3,000-cycle LiFePO4 cells, and XT60 solar input (~100–110W) into a grab-and-go box, but they prioritize different jobs. The Anker SOLIX C300 is the stronger desk and laptop companion: 43Wh more capacity (288Wh vs 245Wh — roughly 18% longer runtime), true 10ms UPS (vs EcoFlow's 20ms), dual 140W USB-C PD ports (vs 100W), and three AC outlets instead of two. The EcoFlow RIVER 3 counters with $60 lower launch pricing ($239 vs $299), 1.6 lbs less weight (7.7 vs 9.3 lbs), slightly faster 40-minute 0–80% wall charging, sub-30dB quiet cooling, and 600W X-Boost for small resistive devices.",
+      "pick_a": "You want the lightest (7.7 lbs), lowest-cost sub-300Wh LFP station with sub-30dB noise, 40-minute wall charging, and 600W X-Boost.",
+      "pick_b": "You want 18% more battery capacity (288Wh), 10ms PC-grade UPS switchover, 140W USB-C for modern laptops, and a third AC outlet."
     },
     {
       "a": "bluetti-eb3a",
@@ -79,11 +84,21 @@
     },
     {
       "a": "ecoflow-delta-3-plus",
-      "b": "jackery-explorer-1000-v2"
+      "b": "jackery-explorer-1000-v2",
+      "index": true,
+      "updated": "2026-12-10",
+      "verdict": "Both are modern 2024 4,000-cycle LiFePO4 1kWh power stations, and the choice splits cleanly between carry weight and system capability. The Jackery Explorer 1000 v2 is 3.8 lbs lighter (23.8 vs 27.6 lbs), holds 46Wh more base capacity (1,070Wh vs 1,024Wh), and launched $100 cheaper ($799 vs $899). The EcoFlow DELTA 3 Plus pulls sharply ahead everywhere else: 2.5× faster solar charging (1,000W dual-MPPT XT60 vs Jackery's 400W DC8020), a stronger 1,800W continuous / 3,600W surge inverter (vs 1,500W / 3,000W), six AC outlets instead of three, faster 10ms PC-grade UPS (vs 20ms), 140W USB-C, and expansion up to 5,000Wh.",
+      "pick_a": "You want 1,000W solar charging, 10ms UPS for a desktop PC, 1,800W continuous AC, six outlets, standard XT60 solar ports, or expandability to 5kWh.",
+      "pick_b": "You want the lightest 1kWh LFP box to haul in and out of a trunk (23.8 lbs), simpler controls, and a lower $799 launch price without needing expansion."
     },
     {
       "a": "anker-solix-c1000",
-      "b": "jackery-explorer-1000-v2"
+      "b": "jackery-explorer-1000-v2",
+      "index": true,
+      "updated": "2026-12-10",
+      "verdict": "These two ~1,060Wh LiFePO4 favorites share 20ms UPS, 100W USB-C, and ~45-minute 0–80% AC charging, but diverge on output power versus portability. The Jackery Explorer 1000 v2 shaves 4.6 lbs off the carry weight (23.8 vs 28.4 lbs), extends rated cycle life to 4,000 (vs 3,000), offers higher 3,000W surge (vs 2,400W), and launched $200 lower ($799 vs $999). The Anker SOLIX C1000 counters with a stronger 1,800W continuous AC inverter (vs 1,500W — enough for full-draw 1,500W space heaters or kitchen appliances with headroom), six AC outlets (vs three), 50% faster 600W XT60 solar (vs 400W DC8020), and capacity expansion to 2,112Wh.",
+      "pick_a": "You need 1,800W continuous AC, six AC outlets, 600W XT60 solar without barrel adapters, or expansion up to 2,112Wh.",
+      "pick_b": "You prefer a 4.6 lb lighter frame (23.8 lbs), 4,000-cycle LFP longevity, 3,000W compressor surge, and lower launch pricing."
     },
     {
       "a": "anker-solix-c1000",
@@ -107,7 +122,12 @@
     },
     {
       "a": "ecoflow-delta-2",
-      "b": "ecoflow-delta-3-plus"
+      "b": "ecoflow-delta-3-plus",
+      "index": true,
+      "updated": "2026-12-10",
+      "verdict": "Same 1,024Wh capacity, 1,800W continuous inverter, six AC outlets, and ~27 lb footprint — yet the DELTA 3 Plus fixes every real bottleneck of the 2022 DELTA 2 while launching $100 cheaper ($899 vs $999). Upgrading to the DELTA 3 Plus triples UPS speed from 30ms EPS (too slow for many desktop PCs) to 10ms true UPS, doubles solar input from 500W single-port to 1,000W dual-MPPT, raises surge from 2,700W to 3,600W, bumps cycle life from 3,000 to 4,000, upgrades USB-C to 140W, trims 0–80% AC charge time from 50 to 40 minutes, and extends expansion from 3,040Wh to 5,000Wh. Only pick the older DELTA 2 when steep clearance discounts make it dramatically cheaper and 500W solar / 30ms EPS already covers your needs.",
+      "pick_a": "You spot the older DELTA 2 on heavy clearance well below the DELTA 3 Plus and don't need 10ms PC UPS or 1,000W solar.",
+      "pick_b": "You want 10ms desktop UPS, dual-MPPT 1,000W solar, 3,600W surge, 4,000 cycles, 140W USB-C, and expansion up to 5kWh."
     },
     {
       "a": "ecoflow-delta-2",
@@ -119,11 +139,21 @@
     },
     {
       "a": "jackery-explorer-1000-v2",
-      "b": "bluetti-ac180"
+      "b": "bluetti-ac180",
+      "index": true,
+      "updated": "2026-12-10",
+      "verdict": "Both are sealed, non-expandable ~1.1kWh LiFePO4 workhorses with 20ms UPS, 100W USB-C, and 45-minute 0–80% AC charging — and carry weight is the immediate tiebreaker. At 23.8 lbs, the Jackery Explorer 1000 v2 is a dramatic 11.5 lbs lighter than the 35.3 lb Bluetti AC180, while also offering 4,000 cycles (vs 3,500), higher 3,000W surge (vs 2,700W), and a $200 lower launch price ($799 vs $999). The Bluetti AC180 justifies its heft when you need steady power and capacity over portability: 82Wh more battery (1,152Wh vs 1,070Wh), an 1,800W continuous inverter (vs 1,500W), a fourth AC outlet, and 500W solar input with an MC4 cable included in the box.",
+      "pick_a": "Portability matters — saving 11.5 lbs (23.8 vs 35.3 lbs) plus 4,000-cycle LFP cells and 3,000W surge beats the AC180's extra 82Wh.",
+      "pick_b": "The unit mostly stays parked at home or in a van and you want 1,152Wh, 1,800W continuous AC, 500W solar, and four AC outlets."
     },
     {
       "a": "bluetti-ac70",
-      "b": "ecoflow-river-2-pro"
+      "b": "ecoflow-river-2-pro",
+      "index": true,
+      "updated": "2026-12-10",
+      "verdict": "Both deliver exactly 768Wh of 3,000-cycle LiFePO4 capacity at the same $599 launch price — yet they split cleanly between solar/inverter muscle and grab-and-go portability. The Bluetti AC70 punches a class above on power: 1,000W continuous AC / 2,000W surge (vs 800W / 1,600W), more than double the solar ceiling (500W vs 220W — cutting peak sun recharge from ~4.5 hours down to ~2 hours), faster 45-minute 0–80% wall charging (vs 56 min), and 20ms UPS (vs EcoFlow's 30ms EPS). The EcoFlow RIVER 2 Pro hits back where campers notice immediately: 5.3 lbs lighter to carry (17.2 vs 22.5 lbs) and four AC outlets instead of just two.",
+      "pick_a": "You recharge from solar panels (500W vs 220W), need 1,000W continuous / 2,000W surge AC, or want faster 20ms UPS and 45-minute wall charging.",
+      "pick_b": "You want a 5.3 lb lighter 768Wh box (17.2 lbs) and need four AC outlets without plugging in a power strip."
     },
     {
       "a": "bluetti-ac70",

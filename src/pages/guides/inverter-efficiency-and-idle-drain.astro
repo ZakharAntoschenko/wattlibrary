@@ -1,0 +1,198 @@
+---
+import Base from '../../layouts/Base.astro';
+import db from '../../data/power_stations.json';
+import {
+  INVERTER_EFFICIENCY, fullName, metaFromParts, pickTitle, GUIDE_URLS,
+} from '../../lib/utils.js';
+import { DC_EFFICIENCY, formatSpan } from '../../lib/guides.js';
+
+const stations = [...db.power_stations].sort(
+  (a, b) => a.capacity_wh - b.capacity_wh || a.ac_output_w - b.ac_output_w
+);
+const count = stations.length;
+
+// Modeled usable energy and 12V Ah equivalents, plus inverter overhead tier.
+// We intentionally do not publish invented bench-test idle watt numbers;
+// instead we group units by continuous inverter size (the primary driver of
+// no-load AC self-consumption) and show the exact AC (85%) vs DC (95%) split.
+function inverterTier(acW) {
+  if (acW <= 600) return { label: 'Small (≤600W)', idleRange: '~5–12 W', badge: 'ok' };
+  if (acW <= 1500) return { label: 'Mid (800–1,500W)', idleRange: '~10–20 W', badge: 'ok' };
+  if (acW <= 2600) return { label: 'Large (1.8–2.6kW)', idleRange: '~15–30 W', badge: 'warn' };
+  return { label: 'Heavy (3–6kW)', idleRange: '~25–60 W', badge: 'bad' };
+}
+
+const rows = stations.map((s) => {
+  const usableAc = Math.floor(s.capacity_wh * INVERTER_EFFICIENCY);
+  const usableDc = Math.floor(s.capacity_wh * DC_EFFICIENCY);
+  const ah12 = Math.round(s.capacity_wh / 12);
+  const tier = inverterTier(s.ac_output_w);
+  // 25W low-power load example (e.g. Wi-Fi router + modem, Starlink Mini, or 12V cooler)
+  const hrsAc25 = (s.capacity_wh * INVERTER_EFFICIENCY) / 25;
+  const hrsDc25 = (s.capacity_wh * DC_EFFICIENCY) / 25;
+  return { s, usableAc, usableDc, ah12, tier, hrsAc25, hrsDc25 };
+});
+
+const smallUnits = stations.filter((s) => s.ac_output_w <= 600);
+const heavyUnits = stations.filter((s) => s.ac_output_w >= 3000);
+
+const PUBLISHED = '2026-12-10';
+const title = pickTitle([
+  'Power Station Inverter Efficiency, Usable Wh & Idle Drain',
+  'Power Station Efficiency, Usable Capacity & Idle Drain',
+]);
+const description = metaFromParts([
+  `Why a 1,024Wh power station delivers ~870Wh on AC vs ~972Wh on 12V DC.`,
+  `Usable Wh, 12V Ah equivalents, and AC idle drain across all ${count} verified models.`,
+]);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: 'Power station inverter efficiency, usable capacity & idle drain',
+      description,
+      url: new URL(Astro.url.pathname, Astro.site).href,
+      author: { '@type': 'Organization', name: 'WattLibrary' },
+      publisher: { '@type': 'Organization', name: 'WattLibrary' },
+      datePublished: PUBLISHED,
+      dateModified: PUBLISHED,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: 'Inverter efficiency & idle drain' },
+      ],
+    },
+  ],
+};
+
+const faq = [
+  {
+    q: 'Why do I only get ~80–85% of the advertised Wh from the AC outlets?',
+    a: 'Every battery stores direct current (DC) at low voltage. Turning that DC into 120V/230V pure sine wave AC requires stepping voltage up and switching transistors thousands of times per second, which sheds roughly 10–15% as heat and fan power. On top of that, the Battery Management System (BMS) reserves a small safety buffer at the bottom of the pack so cells are never over-discharged.',
+  },
+  {
+    q: 'How long will a power station last in idle if I leave the AC inverter turned on?',
+    a: 'Even with nothing plugged in, an active AC inverter draws standby ("no-load" or "parasitic") power to stay energized — typically 5–12W on compact 300–600W units, 15–30W on 1,800–2,400W models, and 25–60W on 3,600–6,000W split-phase stations. A 1,024Wh station drawing ~20W at idle can drain itself completely in roughly 45–50 hours with zero load attached unless AC auto-shutoff is enabled.',
+  },
+  {
+    q: 'How much runtime do I save by using 12V DC or USB-C instead of AC?',
+    a: 'At moderate loads, skipping the AC inverter recovers roughly 10 percentage points of conversion loss (~95% DC-DC vs ~85% AC). On very light loads (10–40W, like a Wi-Fi router, Starlink Mini, CPAP without humidifier, or laptop), the real-world gain is even bigger — often 20–40% longer runtime — because you eliminate the inverter\'s fixed idle wattage entirely.',
+  },
+  {
+    q: 'How do I convert watt-hours (Wh) to 12V amp-hours (Ah)?',
+    a: 'Divide watt-hours by 12V (or by 12.8V for nominal LiFePO4 pack voltage). For example, a 1,024Wh station equals ≈85 Ah at 12V (or 80 Ah at 12.8V). Note that standalone 12V 100Ah LiFePO4 batteries hold 1,280Wh of raw DC energy, whereas a portable power station bundles the battery, BMS, AC inverter, MPPT solar controller, and AC fast charger inside one enclosure.',
+  },
+];
+---
+<Base {title} {description} {schema} ogType="article">
+  <nav class="crumbs"><a href="/guides/">Guides</a> › Inverter efficiency &amp; idle drain</nav>
+  <h1>Power station inverter efficiency, usable capacity &amp; idle drain</h1>
+  <p class="lead">
+    A 1,024Wh power station does not deliver 1,024Wh at its wall outlets. Conversion losses and AC inverter standby draw
+    quietly decide whether a router, CPAP, or mini fridge makes it through the night. Here is the exact math behind
+    usable AC vs DC capacity across all {count} verified models.
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><b>~85% AC</b> modeled inverter yield</div>
+    <div class="kpi"><b>~95% DC</b> 12V / USB-C yield</div>
+    <div class="kpi"><b>Wh ÷ 12</b> ≈12V Ah equivalent</div>
+    <div class="kpi"><b>{smallUnits.length} models</b> ≤600W low-idle class</div>
+  </div>
+
+  <h2>Where the missing 15% goes on AC</h2>
+  <p>
+    When you plug a device into an AC wall outlet on a power station, power passes through a DC-to-AC pure sine wave inverter
+    plus the unit's internal control board, screen, and cooling fan. Under typical mid-range loads (20–80% of rated inverter
+    capacity), most modern LiFePO4 stations convert roughly <strong>82–88%</strong> of rated watt-hours into usable AC energy —
+    which is why WattLibrary uses a single transparent <strong>85% AC factor</strong> across every model card, guide, and
+    <a href="/calculator/">calculator</a>.
+  </p>
+  <p>
+    Using the <strong>12V DC car port or USB-C PD ports</strong> leaves the AC inverter switched off. DC-to-DC buck/boost
+    regulators run near <strong>92–96%</strong> efficiency (we model <strong>95%</strong>) and draw only ~1–3W at idle.
+  </p>
+
+  <h2>Why inverter size drives standby (idle) drain</h2>
+  <p>
+    An AC inverter's no-load self-consumption scales roughly with its rated wattage. Bigger MOSFET banks, transformers, and
+    240V split-phase stages burn more watts simply staying awake — even when the plugged-in device pulls almost nothing:
+  </p>
+  <ul>
+    <li><strong>Small inverters (≤600W, {smallUnits.length} models):</strong> Typically draw only ~5–12W at AC idle. Great for small continuous AC loads like a lamp or CPAP if you don't have a DC cable — e.g. the <a href="/power-stations/ecoflow-river-3/">EcoFlow RIVER 3</a>, <a href="/power-stations/ecoflow-river-3-plus/">RIVER 3 Plus</a>, or <a href="/power-stations/anker-solix-c300/">Anker SOLIX C300</a>.</li>
+    <li><strong>Mid-size &amp; 1–2kWh inverters (1,000–2,600W):</strong> Typically draw ~10–30W at AC idle. At 20W idle, powering a 15W Wi-Fi router through AC spends more energy running the inverter than running the router.</li>
+    <li><strong>Heavy 3,000–6,000W &amp; 240V split-phase inverters ({heavyUnits.length} models):</strong> Typically draw ~25–60W just to keep the AC stage alive (higher with 240V enabled). Keep AC off on stations like the <a href="/power-stations/ecoflow-delta-pro-3/">EcoFlow DELTA Pro 3</a> or <a href="/power-stations/anker-solix-f3800/">Anker SOLIX F3800</a> when you only need USB or 12V power.</li>
+  </ul>
+
+  <div class="note">
+    <b>The light-load rule of thumb:</b> Any time your load is under ~10% of the station's AC rating (for example, a 40W CPAP or 25W
+    Starlink Mini on a 1,800W station), real AC runtime will dip <em>below</em> the simple 85% formula because fixed idle watts become
+    a large share of total draw. Switching that same load to 12V DC or USB-C removes the inverter overhead completely.
+  </div>
+
+  <h2>Usable AC vs DC capacity &amp; 12V Ah equivalents ({count} models)</h2>
+  <p class="muted">
+    Sorted by capacity. Usable AC = rated Wh × 85%; Usable DC = rated Wh × 95% (rounded down). The 25W column compares modeled runtime
+    for a typical low-draw load (like Starlink Mini or a mini cooler) on AC vs DC — real AC runtime on large inverters drops further once
+    idle overhead is added.
+  </p>
+
+  <div class="tbl tbl-sticky"><div class="tbl-scroll"><table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Rated Wh</th>
+        <th>≈12V Ah</th>
+        <th>Usable AC (85%)</th>
+        <th>Usable DC (95%)</th>
+        <th>Inverter &amp; typical idle</th>
+        <th>25W on AC vs DC</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={`/power-stations/${r.s.slug}/`}>{fullName(r.s)}</a></td>
+          <td><b>{r.s.capacity_wh.toLocaleString()} Wh</b></td>
+          <td>{r.ah12.toLocaleString()} Ah</td>
+          <td>{r.usableAc.toLocaleString()} Wh</td>
+          <td>{r.usableDc.toLocaleString()} Wh</td>
+          <td>
+            {r.s.ac_output_w.toLocaleString()}W ·{' '}
+            <span class={`badge badge-${r.tier.badge}`}>{r.tier.idleRange}</span>
+          </td>
+          <td>{formatSpan(r.hrsAc25)} vs <b>{formatSpan(r.hrsDc25)}</b></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div></div>
+
+  <h2>Four practical ways to stop losing capacity to idle drain</h2>
+  <ol>
+    <li><strong>Use 12V DC or USB-C wherever a cable exists.</strong> Laptops (USB-C PD), <a href={GUIDE_URLS.cpap}>CPAP machines</a> (12V DC converter), <a href={GUIDE_URLS.starlink}>Starlink Mini</a> (USB-C PD / 12V cable), and 12V compressor coolers all skip the AC inverter.</li>
+    <li><strong>Turn off the AC button when nothing is plugged in.</strong> Leaving the AC inverter toggled on overnight with zero load still burns standby power until the auto-shutoff timer triggers.</li>
+    <li><strong>Enable AC auto-shutoff / Eco mode for intermittent loads — except fridges.</strong> Auto-shutoff saves idle drain after a phone or kettle finishes, <em>but disable Eco/auto-off when running a <a href={GUIDE_URLS.fridge}>refrigerator</a></em>: when the fridge compressor pauses between cycles, the station may think nothing is connected and cut power.</li>
+    <li><strong>Don't oversize the inverter for a tiny 24/7 load.</strong> A 245–512Wh compact unit dedicated to your router/modem or bedside CPAP wastes far less idle power than keeping a 4,000W whole-home inverter awake all night.</li>
+  </ol>
+
+  <h2>FAQ</h2>
+  {faq.map((f) => (
+    <details class="faq">
+      <summary>{f.q}</summary>
+      <div>{f.a}</div>
+    </details>
+  ))}
+
+  <p style="margin-top:1.4rem;">
+    More guides: <a href={GUIDE_URLS.charging}>AC charging times &amp; wall draw</a> · <a href={GUIDE_URLS.cpap}>CPAP (DC vs AC)</a> · <a href={GUIDE_URLS.starlink}>Starlink</a> · <a href={GUIDE_URLS.fridge}>Refrigerator</a> · <a href="/calculator/">Runtime Calculator →</a>
+  </p>
+
+  <div class="disclosure">
+    Capacity and inverter ratings verified ({db.updated}) from manufacturer specifications. Usable Wh figures use WattLibrary's uniform
+    85% AC / 95% DC model; typical AC idle ranges reflect inverter-size physics rather than bench measurements of individual firmware revisions.
+  </div>
+</Base>

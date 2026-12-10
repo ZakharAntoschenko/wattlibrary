@@ -12,20 +12,30 @@ const pairs = JSON.parse(readFileSync(new URL('./src/data/compare_pairs.json', i
 
 const DATA_UPDATED = `${db.updated}T00:00:00.000Z`;
 
+const BATCH_2026_12_10 = '2026-12-10T00:00:00.000Z';
+
+const PAIR_LASTMOD = Object.fromEntries(
+  pairs
+    .filter((p) => p.index === true && p.updated)
+    .map((p) => [`/compare/${p.a}-vs-${p.b}/`, `${p.updated}T00:00:00.000Z`])
+);
+
 const ROUTE_LASTMOD = {
-  '/': DATA_UPDATED,
+  '/': BATCH_2026_12_10,
   '/about/': '2026-11-26T00:00:00.000Z',
   '/calculator/': DATA_UPDATED,
   '/power-stations/': DATA_UPDATED,
   '/brands/': DATA_UPDATED,
-  '/compare/': DATA_UPDATED,
-  '/guides/': DATA_UPDATED,
+  '/compare/': BATCH_2026_12_10,
+  '/guides/': BATCH_2026_12_10,
   '/guides/power-station-for-cpap/': DATA_UPDATED,
   '/guides/power-station-for-refrigerator/': DATA_UPDATED,
   '/guides/power-station-for-starlink/': DATA_UPDATED,
   '/guides/power-station-for-home-office-ups/': DATA_UPDATED,
   '/guides/power-station-for-space-heater/': DATA_UPDATED,
   '/guides/solar-panel-compatibility/': DATA_UPDATED,
+  '/guides/inverter-efficiency-and-idle-drain/': BATCH_2026_12_10,
+  '/guides/power-station-charging-times/': BATCH_2026_12_10,
 };
 
 const MODEL_PAGE_UPDATED = '2026-12-02T00:00:00.000Z';
@@ -33,6 +43,7 @@ const MODEL_PAGE_UPDATED = '2026-12-02T00:00:00.000Z';
 function lastmodFor(url) {
   const path = new URL(url).pathname;
   if (ROUTE_LASTMOD[path]) return ROUTE_LASTMOD[path];
+  if (PAIR_LASTMOD[path]) return PAIR_LASTMOD[path];
   if (path.startsWith('/power-stations/') && path !== '/power-stations/') return MODEL_PAGE_UPDATED;
   return DATA_UPDATED;
 }

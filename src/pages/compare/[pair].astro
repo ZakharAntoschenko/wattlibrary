@@ -22,12 +22,13 @@ export function getStaticPaths() {
         pickA: p.pick_a ?? null,
         pickB: p.pick_b ?? null,
         indexable: p.index === true,
+        updated: p.updated ?? null,
       },
     };
   });
 }
 
-const { a, b, manualVerdict, pickA, pickB, indexable } = Astro.props;
+const { a, b, manualVerdict, pickA, pickB, indexable, updated } = Astro.props;
 const an = fullName(a);
 const bn = fullName(b);
 const rows = compareRows(a, b);
@@ -59,7 +60,7 @@ const schema = {
       headline: `${an} vs ${bn}`,
       description,
       url: new URL(Astro.url.pathname, Astro.site).href,
-      dateModified: db.updated,
+      dateModified: updated ?? db.updated,
       author: { '@type': 'Organization', name: 'WattLibrary' },
       publisher: { '@type': 'Organization', name: 'WattLibrary' },
     },

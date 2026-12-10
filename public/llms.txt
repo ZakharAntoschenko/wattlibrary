@@ -12,7 +12,7 @@
 - [Home](https://wattlibrary.com/): Database overview and top picks by value and release year.
 - [Power Station Database](https://wattlibrary.com/power-stations/): Filterable, sortable table of 32 verified models from 6 brands (245Wh–4,096Wh, kg and lbs).
 - [Runtime & Solar MPPT Calculator](https://wattlibrary.com/calculator/): Multi-appliance sizing calculator and cold-weather Voc solar panel compatibility checker across all 32 stations.
-- [Head-to-Head Comparisons](https://wattlibrary.com/compare/): Interactive any-vs-any comparison tool plus 18 curated editorial matchups.
+- [Head-to-Head Comparisons](https://wattlibrary.com/compare/): Interactive any-vs-any comparison tool plus 24 curated editorial matchups.
 - [Brands](https://wattlibrary.com/brands/): Brand-by-brand hubs for EcoFlow, Bluetti, Anker, Jackery, Goal Zero, and DJI.
 - [About & Methodology](https://wattlibrary.com/about/): Data sources, formulas, and independence policy.
 
@@ -23,3 +23,5 @@
 - [Power Station for Home Office & UPS](https://wattlibrary.com/guides/power-station-for-home-office-ups/): 10ms vs 20ms vs 30ms UPS switchover for desktop PCs, routers, and monitors across all 32 models.
 - [Power Station for Space Heater](https://wattlibrary.com/guides/power-station-for-space-heater/): Why 750W and 1,500W resistive heaters drain batteries fast and how boost/voltage-drop modes really work.
 - [Solar Panel Compatibility & MPPT Guide](https://wattlibrary.com/guides/solar-panel-compatibility/): MPPT voltage windows, cold-weather Voc rise, over-paneling rules, and solar recharge hours for all 32 models.
+- [Inverter Efficiency, Usable Wh & Idle Drain](https://wattlibrary.com/guides/inverter-efficiency-and-idle-drain/): Usable AC (85%) vs 12V DC (95%) capacity, 12V Ah equivalents, and inverter standby draw across all 32 models.
+- [AC Charging Times, Wall Draw & Pass-Through](https://wattlibrary.com/guides/power-station-charging-times/): 0–80% AC wall recharge times, implied circuit draw, 15A breaker limits, and pass-through charging across all 32 models.

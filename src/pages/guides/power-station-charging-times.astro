@@ -1,0 +1,199 @@
+---
+import Base from '../../layouts/Base.astro';
+import db from '../../data/power_stations.json';
+import {
+  fullName, metaFromParts, pickTitle, solarChargeHours, GUIDE_URLS,
+} from '../../lib/utils.js';
+
+const stations = [...db.power_stations].sort(
+  (a, b) => (a.ac_charge_minutes_0_80 ?? 9999) - (b.ac_charge_minutes_0_80 ?? 9999) || b.capacity_wh - a.capacity_wh
+);
+const count = stations.length;
+
+function fmtChargeMin(min) {
+  if (!min) return 'Not specified';
+  if (min >= 120) {
+    const h = +(min / 60).toFixed(1);
+    return `${min} min (${h} h)`;
+  }
+  return `${min} min`;
+}
+
+// Implied average net power stored during the 0–80% phase: (Wh * 0.80) / (min / 60).
+// Wall draw is ~8–12% higher due to AC-to-DC rectifier loss. Any unit whose net
+// average exceeds 1,500W cannot achieve its headline 0–80% time on a standard
+// North American 120V/15A wall circuit (1,800W peak / ~1,440W continuous) and
+// relies on a 20A/230V circuit, 240V input, or combined AC+solar charging.
+const rows = stations.map((s) => {
+  const min = s.ac_charge_minutes_0_80;
+  const netAvgW = min ? Math.round((s.capacity_wh * 0.80) / (min / 60)) : null;
+  const estWallW = netAvgW ? Math.round(netAvgW / 0.90) : null;
+  const needsHighCircuit = estWallW !== null && estWallW > 1800;
+  const speedTier = !min ? 'none' : min <= 45 ? 'fast' : min <= 60 ? 'med' : 'slow';
+  const solarHrs = solarChargeHours(s);
+  return { s, min, netAvgW, estWallW, needsHighCircuit, speedTier, solarHrs };
+});
+
+const under50Min = rows.filter((r) => r.min && r.min <= 50);
+const fastest1k = rows.find((r) => r.s.capacity_wh >= 1000 && r.s.capacity_wh <= 1500);
+const fastestSmall = rows.find((r) => r.s.capacity_wh < 500);
+const over15A = rows.filter((r) => r.needsHighCircuit);
+
+const PUBLISHED = '2026-12-10';
+const title = pickTitle([
+  `Power Station AC Charging Times & Wall Draw (${count} Models)`,
+  'Power Station AC Charging Times & Wall Wattage',
+]);
+const description = metaFromParts([
+  `0–80% wall recharge times, implied AC input draw, 15A breaker limits, and pass-through rules across all ${count} verified power stations.`,
+]);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: 'Power station AC charging times, wall draw & pass-through',
+      description,
+      url: new URL(Astro.url.pathname, Astro.site).href,
+      author: { '@type': 'Organization', name: 'WattLibrary' },
+      publisher: { '@type': 'Organization', name: 'WattLibrary' },
+      datePublished: PUBLISHED,
+      dateModified: PUBLISHED,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: 'AC charging times & wall draw' },
+      ],
+    },
+  ],
+};
+
+const faq = [
+  {
+    q: 'How many watts does a portable power station pull from the wall when recharging?',
+    a: 'Fast-charging 1kWh LiFePO4 stations typically pull 1,000W to 1,500W from a standard 120V wall outlet (roughly 9–13 amps) to hit 80% in 38–50 minutes. Compact 250–300Wh units draw 300–450W, while older external-brick models like the Jackery Explorer 300 or Goal Zero Yeti X series pull under 150–450W and take 2–6 hours.',
+  },
+  {
+    q: 'Why do manufacturers quote 0–80% recharge time instead of 0–100%?',
+    a: 'Lithium batteries charge quickly at constant current up to roughly 80% state of charge, then taper power down during the final 80–100% constant-voltage (CV) balancing phase to protect the cells. That last 20% usually adds another 15–30 minutes on modern LiFePO4 packs.',
+  },
+  {
+    q: 'Can I trip a 15-amp household breaker while recharging a power station?',
+    a: 'Yes, if the station is fast-charging at 1,400–1,800W on the same 15A circuit as a space heater, microwave, coffee maker, or another fast-charging power station. A 15A / 120V breaker trips above 1,800W. Nearly all modern EcoFlow, Bluetti, Anker, Jackery, and DJI models let you dial AC charging down to 200–800W ("Silent" or custom charge mode) in the companion app.',
+  },
+  {
+    q: 'How does AC pass-through charging work when appliances are plugged in?',
+    a: 'In AC pass-through (bypass) mode, wall power feeds your connected appliances directly while leftover circuit capacity recharges the battery — all sharing the same wall-plug ceiling (typically 1,440–1,800W on a standard 120V/15A cord). If your appliances pull 1,200W, the station automatically throttles battery recharge down to a few hundred watts so the circuit breaker does not trip.',
+  },
+];
+
+const fmtSolar = (h) => (h ? `${(Math.ceil(h * 10) / 10).toFixed(1)} h` : '—');
+---
+<Base {title} {description} {schema} ogType="article">
+  <nav class="crumbs"><a href="/guides/">Guides</a> › AC charging times &amp; wall draw</nav>
+  <h1>Power station AC charging times, wall draw &amp; pass-through</h1>
+  <p class="lead">
+    Modern bidirectional inverters turned 6-hour brick chargers into 40-minute wall top-ups — but fast charging also
+    pushes right up against a 15-amp household breaker. Here are the verified 0–80% AC times, implied wall draws, and
+    solar backup recharge speeds for all {count} models.
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><b>{under50Min.length} of {count}</b> reach 80% in ≤50 min</div>
+    <div class="kpi"><b>1,800 W</b> US 15A / 120V breaker max</div>
+    <div class="kpi"><b>{fastest1k ? `${fastest1k.min} min` : '—'}</b> fastest 1kWh (0–80%)</div>
+    <div class="kpi"><b>{over15A.length} models</b> need &gt;15A / multi-input for headline time</div>
+  </div>
+
+  <h2>The 15-amp wall-outlet physics check</h2>
+  <p>
+    A standard North American 120V / 15A household circuit caps out at <strong>1,800W</strong> (and continuous loads are rated
+    at 80%, or <strong>1,440W</strong>). For a 1,024Wh station, storing 80% (819Wh) in 40 minutes takes about 1,230W net —
+    roughly <strong>1,350–1,450W at the wall</strong> after rectifier losses. That fits cleanly on a single 15A outlet.
+  </p>
+  <p>
+    Once you step up to 2,000Wh–4,096Wh packs, physics catches up: recharging 3,277Wh (80% of a 4,096Wh pack) in 50 minutes
+    requires nearly <strong>4,000W</strong> of input. That means any station marked <em>&gt;15A / multi-input</em> in the table
+    below only hits its shortest manufacturer 0–80% quote on a 20A/230V circuit, a 240V EV/transfer input, or combined AC + solar
+    charging. On an ordinary 120V / 15A wall plug (~1,500–1,800W max), expect roughly <strong>1.1–1.3 hours</strong> for a 2kWh
+    unit and <strong>2.2–2.5 hours</strong> for a 4kWh unit to reach 80%.
+  </p>
+
+  <h2>AC recharge times &amp; implied wall draw ({count} models)</h2>
+  <p class="muted">
+    Sorted fastest 0–80% manufacturer quote first. Implied wall draw = (Capacity × 80% ÷ charge hours) ÷ 90% rectifier efficiency.
+    Peak solar column shows 0–100% sun hours at each unit's max MPPT rating (78% real-world factor).
+  </p>
+
+  <div class="tbl tbl-sticky"><div class="tbl-scroll"><table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Capacity</th>
+        <th>0–80% AC time</th>
+        <th>Implied avg draw*</th>
+        <th>Max solar (0–100%)</th>
+        <th>UPS / pass-through</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={`/power-stations/${r.s.slug}/`}>{fullName(r.s)}</a></td>
+          <td>{r.s.capacity_wh.toLocaleString()} Wh</td>
+          <td>
+            {r.speedTier === 'fast' && <span class="badge badge-ok">{fmtChargeMin(r.min)}</span>}
+            {r.speedTier === 'med' && <span class="badge badge-warn">{fmtChargeMin(r.min)}</span>}
+            {r.speedTier === 'slow' && <span class="muted">{fmtChargeMin(r.min)}</span>}
+            {r.speedTier === 'none' && <span class="muted">Not specified</span>}
+          </td>
+          <td>
+            {r.estWallW ? (
+              <>
+                ~{r.estWallW.toLocaleString()} W
+                {r.needsHighCircuit && <> <span class="badge badge-warn">&gt;15A / multi-in</span></>}
+              </>
+            ) : '—'}
+          </td>
+          <td>{r.s.solar_input_w.toLocaleString()}W ({fmtSolar(r.solarHrs)})</td>
+          <td>{r.s.ups_switchover_ms ? `${r.s.ups_switchover_ms} ms` : <span class="muted">None</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div></div>
+  <p class="muted" style="font-size:.84rem;">
+    * Implied average wall draw during the 0–80% constant-current window based on each manufacturer's quoted time; peak draw can sit slightly higher.
+  </p>
+
+  <h2>Key standouts &amp; charging tips</h2>
+  <ul>
+    {fastest1k && (
+      <li><strong>Fastest 1kWh wall recharge:</strong> The <a href={`/power-stations/${fastest1k.s.slug}/`}>{fullName(fastest1k.s)}</a> hits 0–80% in <b>{fastest1k.min} minutes</b> (49 minutes to 100%), closely followed by the <a href="/power-stations/ecoflow-delta-3-plus/">EcoFlow DELTA 3 Plus</a> (40 min) and <a href="/power-stations/anker-solix-c1000/">Anker SOLIX C1000</a> (43 min).</li>
+    )}
+    {fastestSmall && (
+      <li><strong>Fastest compact (&lt;500Wh) recharge:</strong> The <a href={`/power-stations/${fastestSmall.s.slug}/`}>{fullName(fastestSmall.s)}</a> reaches 80% in <b>{fastestSmall.min} minutes</b>, with the <a href="/power-stations/ecoflow-river-3/">EcoFlow RIVER 3</a> and <a href="/power-stations/ecoflow-river-3-plus/">RIVER 3 Plus</a> at 40 minutes.</li>
+    )}
+    <li><strong>Recharging from a gas inverter generator or RV 15A plug:</strong> Always throttle AC charging speed in the app to <strong>50–70% of the generator's rated continuous watts</strong> (e.g. 800–1,000W on a 2,000W suitcase generator) so the generator runs quietly and stays well below overload.</li>
+    <li><strong>Battery longevity vs turbo charge:</strong> Fast 1C–1.4C charging is great before a storm, but dropping charge power to 300–600W ("Silent" mode) for routine overnight top-ups cuts fan noise and heat stress on the cells.</li>
+  </ul>
+
+  <h2>FAQ</h2>
+  {faq.map((f) => (
+    <details class="faq">
+      <summary>{f.q}</summary>
+      <div>{f.a}</div>
+    </details>
+  ))}
+
+  <p style="margin-top:1.4rem;">
+    More guides: <a href={GUIDE_URLS.solar}>Solar MPPT compatibility</a> · <a href={GUIDE_URLS.efficiency}>Inverter efficiency &amp; idle drain</a> · <a href={GUIDE_URLS.ups}>Home office UPS pass-through</a> · <a href="/calculator/">Runtime &amp; Solar Calculator →</a>
+  </p>
+
+  <div class="disclosure">
+    0–80% AC charge times and solar input ratings verified ({db.updated}) from manufacturer documentation. Implied wall draw is modeled
+    from capacity and quoted charge duration at ~90% AC-DC rectifier efficiency to help size circuits and generators safely.
+  </div>
+</Base>

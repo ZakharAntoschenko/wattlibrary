@@ -42,12 +42,24 @@ const guides = [
     blurb: `MPPT voltage windows, cold-weather Voc rise, over-paneling rules, connectors, and full-charge sun hours for every model.`,
     tag: 'Solar charging',
   },
+  {
+    url: GUIDE_URLS.efficiency,
+    title: 'Inverter efficiency, usable Wh & idle drain',
+    blurb: `Why 1,024Wh delivers ~870Wh on AC vs ~972Wh on 12V DC, 12V Ah equivalents, and how inverter size drives standby drain across all ${count} models.`,
+    tag: 'Battery math',
+  },
+  {
+    url: GUIDE_URLS.charging,
+    title: 'AC charging times, wall draw & pass-through',
+    blurb: `0–80% wall recharge speeds, implied circuit draw, 15A breaker limits, and generator/pass-through charging rules for all ${count} stations.`,
+    tag: 'Recharging',
+  },
 ];
 
-const title = 'Power Station Guides: Runtimes & Solar Math';
+const title = 'Power Station Guides: Runtimes, Charging & Solar Math';
 const description = metaFromParts([
-  `Six worked guides built from ${count} verified power stations:`,
-  'refrigerators, CPAPs, Starlink, desktop UPS, space heaters, and solar MPPT sizing.',
+  `${guides.length} worked guides built from ${count} verified power stations:`,
+  'fridges, CPAPs, Starlink, UPS, space heaters, solar MPPT, efficiency & AC charging.',
 ]);
 
 const schema = {
