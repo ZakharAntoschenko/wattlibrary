@@ -69,7 +69,7 @@ const schema = {
       <div class="kpis" style="max-width:640px;">
         <div class="kpi"><b>{stations.length}</b> verified models</div>
         <div class="kpi"><b>{brands.length}</b> major brands</div>
-        <div class="kpi"><b>6</b> appliance guides</div>
+        <div class="kpi"><b>8</b> worked guides</div>
         <div class="kpi"><b>2</b> live sizing tools</div>
       </div>
     </div>
@@ -100,6 +100,14 @@ const schema = {
     <div class="card">
       <a href={GUIDE_URLS.solar}>Solar panel compatibility guide</a>
       <p class="sub">MPPT voltage windows, cold-weather Voc rise, and recharge hours</p>
+    </div>
+    <div class="card">
+      <a href={GUIDE_URLS.efficiency}>Inverter efficiency &amp; idle drain</a>
+      <p class="sub">Usable AC vs 12V DC watt-hours, 12V Ah equivalents, and standby draw</p>
+    </div>
+    <div class="card">
+      <a href={GUIDE_URLS.charging}>AC charging times &amp; wall draw</a>
+      <p class="sub">0–80% wall recharge speeds, 15A breaker limits, and pass-through rules</p>
     </div>
   </div>
 

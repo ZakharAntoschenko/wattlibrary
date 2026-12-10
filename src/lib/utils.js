@@ -10,6 +10,8 @@ export const GUIDE_URLS = {
   ups: '/guides/power-station-for-home-office-ups/',
   heater: '/guides/power-station-for-space-heater/',
   solar: '/guides/solar-panel-compatibility/',
+  efficiency: '/guides/inverter-efficiency-and-idle-drain/',
+  charging: '/guides/power-station-charging-times/',
 };
 
 export const BRAND_INFO = {

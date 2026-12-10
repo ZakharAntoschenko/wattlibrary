@@ -64,6 +64,8 @@ const GUIDE_URLS = [
   'power-station-for-home-office-ups/',
   'power-station-for-space-heater/',
   'solar-panel-compatibility/',
+  'inverter-efficiency-and-idle-drain/',
+  'power-station-charging-times/',
 ].map((p) => `${ORIGIN}/guides/${p}`);
 
 const ALL_URLS = [...STATIC_URLS, ...BRAND_URLS, ...GUIDE_URLS, ...MODEL_URLS, ...PAIR_URLS];
