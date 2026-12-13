@@ -12,6 +12,8 @@ export const GUIDE_URLS = {
   solar: '/guides/solar-panel-compatibility/',
   efficiency: '/guides/inverter-efficiency-and-idle-drain/',
   charging: '/guides/power-station-charging-times/',
+  wattage: '/guides/power-station-runtime-by-wattage/',
+  home240v: '/guides/240v-home-backup-and-expansion/',
 };
 
 export const BRAND_INFO = {

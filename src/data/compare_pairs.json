@@ -11,7 +11,12 @@
     },
     {
       "a": "ecoflow-river-3",
-      "b": "bluetti-eb3a"
+      "b": "bluetti-eb3a",
+      "index": true,
+      "updated": "2026-12-13",
+      "verdict": "Both pack ~250Wh of LiFePO4 capacity, 20ms UPS, two AC outlets, and 100W USB-C into a carry-handle box, but they target different loads. The Bluetti EB3A punches well above its size with double the inverter power (600W continuous / 1,200W surge vs 300W / 600W — enough to briefly start a full-size fridge compressor), nearly double the solar input (200W vs 110W), 23Wh more battery (268Wh vs 245Wh), and a blazing 30-minute 0–80% wall charge. The EcoFlow RIVER 3 counters with a $60 lower launch price ($239 vs $299), 2.4 lbs less carry weight (7.7 vs 10.1 lbs), longer 3,000-cycle cells (vs 2,500), standard XT60 solar (11–30V vs Bluetti's tighter 12–28V), and whisper-quiet sub-30dB cooling.",
+      "pick_a": "You want the lightest (7.7 lbs), quietest (<30dB), lowest-cost sub-300Wh station for laptops, routers, and CPAPs under 300W.",
+      "pick_b": "You need 600W continuous / 1,200W surge AC output, 200W solar recharging, or 30-minute 0–80% wall charging."
     },
     {
       "a": "ecoflow-river-3",
@@ -24,11 +29,21 @@
     },
     {
       "a": "bluetti-eb3a",
-      "b": "anker-solix-c300"
+      "b": "anker-solix-c300",
+      "index": true,
+      "updated": "2026-12-13",
+      "verdict": "Both launch at $299 with LiFePO4 cells and ~10 lb carry weight, splitting cleanly between raw AC/solar power and modern desk backup. The Bluetti EB3A doubles AC inverter output to 600W continuous / 1,200W surge (vs Anker's 300W / 600W), doubles solar input to 200W (vs 100W), and hits 0–80% on wall power in 30 minutes (vs 50 min). The newer Anker SOLIX C300 is the far better electronics and home-office companion: 10ms PC-grade UPS (vs 20ms), dual 140W USB-C PD ports (vs 100W), a third AC outlet, 20Wh more capacity (288Wh vs 268Wh), 3,000-cycle cells (vs 2,500), standard XT60 solar (11–32V), and 0.8 lbs less weight.",
+      "pick_a": "You need 600W continuous AC / 1,200W surge, 200W solar charging, or 30-minute 0–80% AC wall top-ups.",
+      "pick_b": "You want 10ms UPS for a desktop or router, dual 140W USB-C for modern laptops, 288Wh capacity, 3,000 cycles, and three AC outlets."
     },
     {
       "a": "ecoflow-river-2",
-      "b": "ecoflow-river-3"
+      "b": "ecoflow-river-3",
+      "index": true,
+      "updated": "2026-12-13",
+      "verdict": "At the same $239 launch price, 7.7 lb weight, 300W inverter (600W X-Boost), 110W XT60 solar input, and 40-minute 0–80% wall charge, the RIVER 3 is a clear generational polish over the 2022 RIVER 2. Although rated capacity dips slightly by 11Wh (245Wh vs 256Wh — about 4%), the RIVER 3 upgrades UPS switchover from 30ms EPS to sub-20ms, boosts USB-C output from 60W to 100W for full-power laptops, and drops fan noise under 30dB for bedside CPAP or desk use. Only pick the older RIVER 2 when a deep clearance discount undercuts the RIVER 3 meaningfully and 60W USB-C / 30ms EPS already covers your needs.",
+      "pick_a": "You find the older RIVER 2 on steep clearance well below the RIVER 3 and care strictly about the extra 11Wh on a budget.",
+      "pick_b": "You want sub-20ms UPS, 100W USB-C laptop charging, and whisper-quiet sub-30dB operation at the same launch price."
     },
     {
       "a": "ecoflow-river-2",
@@ -102,7 +117,12 @@
     },
     {
       "a": "anker-solix-c1000",
-      "b": "bluetti-ac180"
+      "b": "bluetti-ac180",
+      "index": true,
+      "updated": "2026-12-13",
+      "verdict": "Two classic $999-launch 1kWh LiFePO4 workhorses that share 1,800W continuous AC, 20ms UPS, 100W USB-C, and ~45-minute 0–80% wall charging — yet diverge cleanly on weight and expandability versus standalone battery size. The Anker SOLIX C1000 is 6.9 lbs lighter to carry (28.4 vs 35.3 lbs), gives you six AC outlets instead of four, accepts 100W more solar via standard XT60 (600W vs 500W), and can double capacity to 2,112Wh with an expansion battery. The Bluetti AC180 answers with 96Wh more built-in capacity (1,152Wh vs 1,056Wh — about 1.4 extra hours on a full-size fridge), higher 2,700W surge headroom (vs 2,400W), and 3,500-cycle cells (vs 3,000), making it a strong standalone pick when heavily discounted.",
+      "pick_a": "You want a 6.9 lb lighter box (28.4 lbs), six AC outlets, 600W XT60 solar, and optional capacity expansion to 2,112Wh.",
+      "pick_b": "You want 96Wh more standalone capacity (1,152Wh), 2,700W surge, and 3,500 cycles in one sealed unit at a strong sale price."
     },
     {
       "a": "ecoflow-delta-3-plus",
@@ -241,11 +261,21 @@
     },
     {
       "a": "ecoflow-delta-pro-3",
-      "b": "anker-solix-f3800"
+      "b": "anker-solix-f3800",
+      "index": true,
+      "updated": "2026-12-13",
+      "verdict": "Both deliver native 120/240V split-phase home backup from a single wheeled unit, splitting sharply between raw 240V inverter muscle and everyday polish. The Anker SOLIX F3800 packs 50% more continuous AC power (6,000W / 9,000W surge vs 4,000W / 8,000W), a direct NEMA 14-50 outlet for EV charging or RV hookups, and more than double the expansion ceiling (26,880Wh vs 12,000Wh). The newer EcoFlow DELTA Pro 3 hits back with 256Wh more base capacity (4,096Wh vs 3,840Wh), 18.8 lbs less weight (113.5 vs 132.3 lbs), faster 10ms desktop-grade UPS (vs 20ms), 4,000-cycle LFP cells (vs 3,000), 2,600W dual-PV solar (vs 2,400W), 140W USB-C, 50-minute 0–80% AC charging (vs 80 min), and a $300 lower launch price ($3,699 vs $3,999).",
+      "pick_a": "You want 4,096Wh base capacity, 10ms UPS, 4,000 cycles, 18.8 lbs less weight, faster 50-minute charging, and $300 lower launch cost.",
+      "pick_b": "You need 6,000W continuous 240V output (heavy well pumps, dryers, EV NEMA 14-50) or battery expansion beyond 12kWh up to 26.9kWh."
     },
     {
       "a": "ecoflow-delta-pro",
-      "b": "ecoflow-delta-pro-3"
+      "b": "ecoflow-delta-pro-3",
+      "index": true,
+      "updated": "2026-12-13",
+      "verdict": "At the exact same $3,699 launch MSRP, the 2024 DELTA Pro 3 fixes the biggest limitations of the 2021 DELTA Pro in one leap. Its headline upgrade is native single-unit 120/240V split-phase output — whereas the original DELTA Pro stays 120V-only unless you buy a second unit plus EcoFlow's Double Voltage Hub. The DELTA Pro 3 also adds 496Wh more base capacity (4,096Wh vs 3,600Wh), 1,000W more solar input (2,600W dual-PV vs 1,600W), 4,000W/8,000W AC (vs 3,600W/7,200W), seven AC outlets (vs five), 10ms UPS (vs 20ms), 4,000-cycle cells (vs 3,500), 140W USB-C, and 50-minute 0–80% charging (vs 120 min). The original DELTA Pro only still makes sense when deep clearance pricing undercuts the Pro 3 sharply, you don't need 240V, or saving 14.3 lbs (99.2 vs 113.5 lbs) matters.",
+      "pick_a": "You find the original DELTA Pro at a deep clearance discount, only need 120V circuits, or want 14.3 lbs less weight to wheel around.",
+      "pick_b": "You want native single-unit 240V split-phase, 4,096Wh capacity, 2,600W solar, 10ms UPS, 4,000 cycles, and much faster charging."
     },
     {
       "a": "jackery-explorer-3000-pro",

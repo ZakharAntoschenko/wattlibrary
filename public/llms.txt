@@ -12,7 +12,7 @@
 - [Home](https://wattlibrary.com/): Database overview and top picks by value and release year.
 - [Power Station Database](https://wattlibrary.com/power-stations/): Filterable, sortable table of 32 verified models from 6 brands (245Wh–4,096Wh, kg and lbs).
 - [Runtime & Solar MPPT Calculator](https://wattlibrary.com/calculator/): Multi-appliance sizing calculator and cold-weather Voc solar panel compatibility checker across all 32 stations.
-- [Head-to-Head Comparisons](https://wattlibrary.com/compare/): Interactive any-vs-any comparison tool plus 24 curated editorial matchups.
+- [Head-to-Head Comparisons](https://wattlibrary.com/compare/): Interactive any-vs-any comparison tool plus 30 curated editorial matchups.
 - [Brands](https://wattlibrary.com/brands/): Brand-by-brand hubs for EcoFlow, Bluetti, Anker, Jackery, Goal Zero, and DJI.
 - [About & Methodology](https://wattlibrary.com/about/): Data sources, formulas, and independence policy.
 
@@ -25,3 +25,5 @@
 - [Solar Panel Compatibility & MPPT Guide](https://wattlibrary.com/guides/solar-panel-compatibility/): MPPT voltage windows, cold-weather Voc rise, over-paneling rules, and solar recharge hours for all 32 models.
 - [Inverter Efficiency, Usable Wh & Idle Drain](https://wattlibrary.com/guides/inverter-efficiency-and-idle-drain/): Usable AC (85%) vs 12V DC (95%) capacity, 12V Ah equivalents, and inverter standby draw across all 32 models.
 - [AC Charging Times, Wall Draw & Pass-Through](https://wattlibrary.com/guides/power-station-charging-times/): 0–80% AC wall recharge times, implied circuit draw, 15A breaker limits, and pass-through charging across all 32 models.
+- [Runtime Chart by Wattage (100W to Full Load)](https://wattlibrary.com/guides/power-station-runtime-by-wattage/): Modeled hours at 100W, 250W, 500W, 1,000W, and full continuous AC output plus 120V/12V amp math across all 32 models.
+- [240V Split-Phase & Expandable Home Backup](https://wattlibrary.com/guides/240v-home-backup-and-expansion/): Native 120/240V split-phase stations and all 13 expandable models ranked up to 26.9kWh for transfer-switch backup.

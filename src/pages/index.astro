@@ -9,6 +9,17 @@ const brands = [...new Set(stations.map((s) => s.brand))];
 const bySlug = Object.fromEntries(stations.map((s) => [s.slug, s]));
 const bestValue = [...stations].sort((a, b) => dollarsPerWh(a) - dollarsPerWh(b)).slice(0, 4);
 const newest = [...stations].sort((a, b) => b.release_year - a.release_year || b.capacity_wh - a.capacity_wh).slice(0, 4);
+const popularSlugs = [
+  'jackery-explorer-1000-v2',
+  'ecoflow-river-3',
+  'ecoflow-delta-3-plus',
+  'bluetti-ac70',
+  'anker-solix-c300',
+  'ecoflow-river-2-pro',
+  'bluetti-ac180',
+  'ecoflow-river-2-max',
+];
+const popularModels = popularSlugs.map((sl) => bySlug[sl]).filter(Boolean);
 const featuredPairs = pairsData.pairs
   .filter((p) => p.index === true)
   .slice(0, 6)
@@ -69,7 +80,7 @@ const schema = {
       <div class="kpis" style="max-width:640px;">
         <div class="kpi"><b>{stations.length}</b> verified models</div>
         <div class="kpi"><b>{brands.length}</b> major brands</div>
-        <div class="kpi"><b>8</b> worked guides</div>
+        <div class="kpi"><b>10</b> worked guides</div>
         <div class="kpi"><b>2</b> live sizing tools</div>
       </div>
     </div>
@@ -109,6 +120,24 @@ const schema = {
       <a href={GUIDE_URLS.charging}>AC charging times &amp; wall draw</a>
       <p class="sub">0–80% wall recharge speeds, 15A breaker limits, and pass-through rules</p>
     </div>
+    <div class="card">
+      <a href={GUIDE_URLS.wattage}>Runtime chart by wattage</a>
+      <p class="sub">100W, 250W, 500W, 1,000W &amp; full-load hours plus 120V/12V amp math</p>
+    </div>
+    <div class="card">
+      <a href={GUIDE_URLS.home240v}>240V home backup &amp; expansion</a>
+      <p class="sub">Native 120/240V split-phase models and expandable banks up to 26.9kWh</p>
+    </div>
+  </div>
+
+  <h2>Most searched models</h2>
+  <div class="grid">
+    {popularModels.map((s) => (
+      <div class="card">
+        <a href={`/power-stations/${s.slug}/`}>{fullName(s)}</a>
+        <p class="sub">{s.capacity_wh.toLocaleString()}Wh · {s.ac_output_w.toLocaleString()}W AC · {s.chemistry} · {formatWeight(s.weight_kg)}</p>
+      </div>
+    ))}
   </div>
 
   <h2>Popular head-to-head matchups</h2>

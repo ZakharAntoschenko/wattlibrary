@@ -66,6 +66,8 @@ const GUIDE_URLS = [
   'solar-panel-compatibility/',
   'inverter-efficiency-and-idle-drain/',
   'power-station-charging-times/',
+  'power-station-runtime-by-wattage/',
+  '240v-home-backup-and-expansion/',
 ].map((p) => `${ORIGIN}/guides/${p}`);
 
 const ALL_URLS = [...STATIC_URLS, ...BRAND_URLS, ...GUIDE_URLS, ...MODEL_URLS, ...PAIR_URLS];

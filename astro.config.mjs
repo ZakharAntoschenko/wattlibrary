@@ -13,6 +13,7 @@ const pairs = JSON.parse(readFileSync(new URL('./src/data/compare_pairs.json', i
 const DATA_UPDATED = `${db.updated}T00:00:00.000Z`;
 
 const BATCH_2026_12_10 = '2026-12-10T00:00:00.000Z';
+const BATCH_2026_12_13 = '2026-12-13T00:00:00.000Z';
 
 const PAIR_LASTMOD = Object.fromEntries(
   pairs
@@ -21,13 +22,13 @@ const PAIR_LASTMOD = Object.fromEntries(
 );
 
 const ROUTE_LASTMOD = {
-  '/': BATCH_2026_12_10,
+  '/': BATCH_2026_12_13,
   '/about/': '2026-11-26T00:00:00.000Z',
   '/calculator/': DATA_UPDATED,
   '/power-stations/': DATA_UPDATED,
   '/brands/': DATA_UPDATED,
-  '/compare/': BATCH_2026_12_10,
-  '/guides/': BATCH_2026_12_10,
+  '/compare/': BATCH_2026_12_13,
+  '/guides/': BATCH_2026_12_13,
   '/guides/power-station-for-cpap/': DATA_UPDATED,
   '/guides/power-station-for-refrigerator/': DATA_UPDATED,
   '/guides/power-station-for-starlink/': DATA_UPDATED,
@@ -36,6 +37,8 @@ const ROUTE_LASTMOD = {
   '/guides/solar-panel-compatibility/': DATA_UPDATED,
   '/guides/inverter-efficiency-and-idle-drain/': BATCH_2026_12_10,
   '/guides/power-station-charging-times/': BATCH_2026_12_10,
+  '/guides/power-station-runtime-by-wattage/': BATCH_2026_12_13,
+  '/guides/240v-home-backup-and-expansion/': BATCH_2026_12_13,
 };
 
 const MODEL_PAGE_UPDATED = '2026-12-02T00:00:00.000Z';
@@ -44,6 +47,7 @@ function lastmodFor(url) {
   const path = new URL(url).pathname;
   if (ROUTE_LASTMOD[path]) return ROUTE_LASTMOD[path];
   if (PAIR_LASTMOD[path]) return PAIR_LASTMOD[path];
+  if (path.startsWith('/brands/') && path !== '/brands/') return BATCH_2026_12_13;
   if (path.startsWith('/power-stations/') && path !== '/power-stations/') return MODEL_PAGE_UPDATED;
   return DATA_UPDATED;
 }

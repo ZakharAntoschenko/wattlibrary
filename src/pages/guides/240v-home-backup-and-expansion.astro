@@ -1,0 +1,203 @@
+---
+import Base from '../../layouts/Base.astro';
+import db from '../../data/power_stations.json';
+import {
+  INVERTER_EFFICIENCY, fullName, metaFromParts, pickTitle, kgToLbs,
+  COMPRESSOR_LOADS, GUIDE_URLS,
+} from '../../lib/utils.js';
+import { formatSpan } from '../../lib/guides.js';
+
+const stations = db.power_stations;
+const count = stations.length;
+const fullFridge = COMPRESSOR_LOADS.find((l) => l.key === 'full');
+
+const splitPhase = stations
+  .filter((s) => s.output_240v === true)
+  .sort((a, b) => b.ac_output_w - a.ac_output_w || b.capacity_wh - a.capacity_wh);
+
+const expandable = stations
+  .filter((s) => s.expandable_max_wh && s.expandable_max_wh > s.capacity_wh)
+  .sort((a, b) => b.expandable_max_wh - a.expandable_max_wh);
+
+const maxExpandedWh = Math.max(...expandable.map((s) => s.expandable_max_wh));
+const max240W = Math.max(...splitPhase.map((s) => s.ac_output_w));
+
+const fridgeHoursForWh = (wh) => (wh * INVERTER_EFFICIENCY) / fullFridge.average_w;
+
+const PUBLISHED = '2026-12-13';
+const title = pickTitle([
+  `240V Power Stations & Expandable Home Backup (${count} Models)`,
+  '240V Split-Phase & Expandable Power Stations Compared',
+]);
+const description = metaFromParts([
+  `Which portable power stations output true 120/240V split-phase and which ${expandable.length} models expand up to ${(maxExpandedWh / 1000).toFixed(1)}kWh for transfer-switch home backup.`,
+]);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: '240V split-phase power stations & expandable home backup guide',
+      description,
+      url: new URL(Astro.url.pathname, Astro.site).href,
+      author: { '@type': 'Organization', name: 'WattLibrary' },
+      publisher: { '@type': 'Organization', name: 'WattLibrary' },
+      datePublished: PUBLISHED,
+      dateModified: PUBLISHED,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: '240V home backup & expansion' },
+      ],
+    },
+  ],
+};
+
+const faq = [
+  {
+    q: 'Which portable power stations provide native 240V split-phase from a single unit?',
+    a: `Out of ${count} verified models in our database, ${splitPhase.length} deliver native 120V/240V split-phase out of a single box: the EcoFlow DELTA Pro 3 (4,000W continuous / 4,096Wh), Anker SOLIX F3800 (6,000W / 3,840Wh), and Anker SOLIX F3800 Plus (6,000W / 3,840Wh). Older high-capacity models like the original EcoFlow DELTA Pro are 120V-only unless you pair two units through a separate Double Voltage Hub.`,
+  },
+  {
+    q: 'Do I actually need 240V output for home outage backup?',
+    a: 'Only if you plan to power hardwired 240V loads through a transfer switch or interlock kit — most commonly a deep well pump, electric clothes dryer, electric water heater, EV Level 2 charger, or central HVAC / mini-split heat pump. Refrigerators, chest freezers, gas/oil furnace blowers, Wi-Fi routers, lights, CPAPs, and home offices are all 120V loads and run fine on 120V stations.',
+  },
+  {
+    q: 'How does battery expansion work, and can I mix brands?',
+    a: 'Expansion batteries connect over proprietary high-current DC cables (or wireless stack contacts on models like the EcoFlow RIVER 3 Plus) so the main station\'s BMS and inverter treat the stack as one larger battery. Expansion packs are brand- and generation-specific — you cannot connect a Bluetti expansion battery to an EcoFlow or Anker station. Notably, newer non-expandable 1–2kWh value models (like the Anker SOLIX C1000 Gen 2, Bluetti Elite 100 V2, and Bluetti Elite 200 V2) omit expansion ports entirely to cut cost and weight.',
+  },
+  {
+    q: 'Can I plug a power station straight into my home breaker panel?',
+    a: 'Never use a male-to-male "suicide cord" into a wall outlet — that backfeeds utility lines and is dangerous and illegal. To power home circuits safely, install a UL-listed manual transfer switch, a generator inlet box with a mechanical breaker interlock (L14-30 or SS2-50 for 240V stations), or the manufacturer\'s dedicated smart home panel.',
+  },
+];
+---
+<Base {title} {description} {schema} ogType="article">
+  <nav class="crumbs"><a href="/guides/">Guides</a> › 240V home backup &amp; expansion</nav>
+  <h1>240V split-phase power stations &amp; expandable home backup</h1>
+  <p class="lead">
+    Most portable power stations are 120V-only and sealed at their factory capacity. If you want to back up a 240V well pump,
+    feed a home transfer switch, or scale past 5–20kWh for multi-day outages, only a small subset of hardware qualifies.
+    Here is every verified 240V and expandable model out of all {count} stations in our database.
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><b>{splitPhase.length} of {count}</b> native single-unit 240V</div>
+    <div class="kpi"><b>{expandable.length} of {count}</b> support extra batteries</div>
+    <div class="kpi"><b>{max240W.toLocaleString()} W</b> max 240V continuous AC</div>
+    <div class="kpi"><b>{(maxExpandedWh / 1000).toFixed(1)} kWh</b> highest expanded bank</div>
+  </div>
+
+  <h2>1. Native 120V / 240V split-phase power stations ({splitPhase.length} models)</h2>
+  <p>
+    A native 120/240V split-phase unit outputs two 120V legs out of phase — matching North American home breaker panels —
+    without buying a second station and combining hub. That lets a single wheeled unit feed a 30A (L14-30) or 50A (NEMA 14-50)
+    home inlet box and start 240V loads like submersible well pumps or dryers.
+  </p>
+
+  <div class="tbl tbl-sticky"><div class="tbl-scroll"><table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Base Wh</th>
+        <th>Max expanded</th>
+        <th>AC / Surge</th>
+        <th>Solar input (MPPT)</th>
+        <th>UPS</th>
+        <th>Weight</th>
+      </tr>
+    </thead>
+    <tbody>
+      {splitPhase.map((s) => (
+        <tr>
+          <td><a href={`/power-stations/${s.slug}/`}><b>{fullName(s)}</b></a></td>
+          <td>{s.capacity_wh.toLocaleString()} Wh</td>
+          <td><b>{s.expandable_max_wh.toLocaleString()} Wh</b></td>
+          <td>{s.ac_output_w.toLocaleString()}W / {s.ac_surge_w.toLocaleString()}W</td>
+          <td>{s.solar_input_w.toLocaleString()}W ({s.solar_voltage_range})</td>
+          <td>{s.ups_switchover_ms ? `${s.ups_switchover_ms} ms` : '—'}</td>
+          <td>{kgToLbs(s.weight_kg)} lbs <span class="muted">({s.weight_kg} kg)</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div></div>
+
+  <p>
+    Comparing the 240V flagships directly:
+    <a href="/compare/ecoflow-delta-pro-3-vs-anker-solix-f3800-plus/">EcoFlow DELTA Pro 3 vs Anker SOLIX F3800 Plus →</a> ·
+    <a href="/compare/ecoflow-delta-pro-3-vs-anker-solix-f3800/">DELTA Pro 3 vs Anker SOLIX F3800 →</a> ·
+    <a href="/compare/ecoflow-delta-pro-vs-ecoflow-delta-pro-3/">Original DELTA Pro vs DELTA Pro 3 →</a>
+  </p>
+
+  <h2>2. All {expandable.length} expandable power stations (ranked by max capacity)</h2>
+  <p class="muted">
+    Sorted by maximum expandable capacity. Fridge runtime uses WattLibrary's uniform 60W 24h average full-size fridge model at 85%
+    AC efficiency (all {expandable.length} units below clear the 900W compressor startup surge check except the compact RIVER 3 Plus).
+  </p>
+
+  <div class="tbl tbl-sticky"><div class="tbl-scroll"><table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Base Wh</th>
+        <th>Max expanded Wh</th>
+        <th>Growth</th>
+        <th>Voltage</th>
+        <th>Continuous AC</th>
+        <th>Fridge: base → max*</th>
+      </tr>
+    </thead>
+    <tbody>
+      {expandable.map((s) => {
+        const mult = (s.expandable_max_wh / s.capacity_wh).toFixed(1);
+        const canFridge = s.ac_surge_w >= fullFridge.surge_w && s.ac_output_w >= fullFridge.running_w;
+        return (
+          <tr>
+            <td><a href={`/power-stations/${s.slug}/`}>{fullName(s)}</a></td>
+            <td>{s.capacity_wh.toLocaleString()} Wh</td>
+            <td><b>{s.expandable_max_wh.toLocaleString()} Wh</b></td>
+            <td>{mult}×</td>
+            <td>{s.output_240v ? <span class="badge badge-ok">120/240V</span> : <span class="muted">120V</span>}</td>
+            <td>{s.ac_output_w.toLocaleString()} W</td>
+            <td>
+              {canFridge
+                ? <>{formatSpan(fridgeHoursForWh(s.capacity_wh))} → <b>{formatSpan(fridgeHoursForWh(s.expandable_max_wh))}</b></>
+                : <span class="muted">Under 900W surge</span>}
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table></div></div>
+  <p class="muted" style="font-size:.84rem;">
+    * Multi-day fridge estimates assume AC standby overhead is managed or offset by daytime solar; see our
+    <a href={GUIDE_URLS.efficiency}>inverter efficiency &amp; idle drain guide</a> for how large 3–6kW inverters behave on light loads.
+  </p>
+
+  <h2>Buying traps to watch before investing in expansion</h2>
+  <ul>
+    <li><strong>Expansion ports are disappearing on budget 1–2kWh models:</strong> Newer value leaders like the <a href="/power-stations/anker-solix-c1000-gen-2/">Anker SOLIX C1000 Gen 2</a>, <a href="/power-stations/bluetti-elite-100-v2/">Bluetti Elite 100 V2</a>, and <a href="/power-stations/bluetti-elite-200-v2/">Bluetti Elite 200 V2</a> are sealed at base capacity — whereas the <a href="/power-stations/ecoflow-delta-3-plus/">EcoFlow DELTA 3 Plus</a> (to 5kWh), <a href="/power-stations/bluetti-ac200l/">Bluetti AC200L</a> (to 8.2kWh), and <a href="/power-stations/dji-power-2000/">DJI Power 2000</a> (to 22.5kWh) keep expansion open.</li>
+    <li><strong>Solar input matters more as capacity grows:</strong> Recharging a 10–12kWh expanded bank during a multi-day outage requires serious PV input — look for high-voltage 145–165V MPPT ports (1,200W–3,200W) so you can wire full-size residential panels in series.</li>
+    <li><strong>Don't ignore standby drain on 240V beasts:</strong> A 4,000–6,000W split-phase inverter burns ~25–60W just staying awake. Keeping a small <a href="/power-stations/ecoflow-river-3/">245–300Wh unit</a> on your router/CPAP overnight lets you switch the main 240V unit off until morning.</li>
+  </ul>
+
+  <h2>FAQ</h2>
+  {faq.map((f) => (
+    <details class="faq">
+      <summary>{f.q}</summary>
+      <div>{f.a}</div>
+    </details>
+  ))}
+
+  <p style="margin-top:1.4rem;">
+    More guides: <a href={GUIDE_URLS.wattage}>Runtime chart by wattage</a> · <a href={GUIDE_URLS.charging}>AC charging &amp; 15A/240V limits</a> · <a href={GUIDE_URLS.solar}>Solar MPPT compatibility</a> · <a href={GUIDE_URLS.fridge}>Refrigerator backup</a> · <a href="/power-stations/">Filter all 240V &amp; expandable models →</a>
+  </p>
+
+  <div class="disclosure">
+    240V output flags, expansion ceilings, and inverter specs verified ({db.updated}) from manufacturer documentation.
+    Always consult a licensed electrician before connecting any portable power station to home wiring via a transfer switch or interlock kit.
+  </div>
+</Base>
