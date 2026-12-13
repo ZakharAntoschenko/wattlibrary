@@ -1,0 +1,197 @@
+---
+import Base from '../../layouts/Base.astro';
+import db from '../../data/power_stations.json';
+import {
+  INVERTER_EFFICIENCY, fullName, metaFromParts, pickTitle, GUIDE_URLS,
+} from '../../lib/utils.js';
+import { hoursOnLoad, formatSpan } from '../../lib/guides.js';
+
+const stations = [...db.power_stations].sort(
+  (a, b) => a.capacity_wh - b.capacity_wh || a.ac_output_w - b.ac_output_w
+);
+const count = stations.length;
+
+const LOAD_COLUMNS = [100, 250, 500, 1000];
+
+const rows = stations.map((s) => {
+  const byLoad = Object.fromEntries(
+    LOAD_COLUMNS.map((w) => [w, hoursOnLoad(s, w, INVERTER_EFFICIENCY, { useContinuousOnly: true })])
+  );
+  // Full rated continuous AC output runtime: (Wh * 0.85) / ac_output_w
+  const fullLoadHrs = (s.capacity_wh * INVERTER_EFFICIENCY) / s.ac_output_w;
+  const maxAcAmps = +(s.ac_output_w / 120).toFixed(1);
+  return { s, byLoad, fullLoadHrs, maxAcAmps };
+});
+
+const canRun1000 = rows.filter((r) => r.byLoad[1000] !== null);
+const longest500 = [...rows]
+  .filter((r) => r.byLoad[500] !== null)
+  .sort((a, b) => b.byLoad[500] - a.byLoad[500])[0];
+const fastestFullDrain = [...rows].sort((a, b) => a.fullLoadHrs - b.fullLoadHrs)[0];
+const longestFullDrain = [...rows].sort((a, b) => b.fullLoadHrs - a.fullLoadHrs)[0];
+
+const PUBLISHED = '2026-12-13';
+const title = pickTitle([
+  `Power Station Runtime Chart: 100W to Full Load (${count} Models)`,
+  'Power Station Runtime by Wattage: 100W–1,000W & Full Load',
+]);
+const description = metaFromParts([
+  `How long will 100W, 250W, 500W, 1,000W, or full continuous output last?`,
+  `Watts vs Wh, 120V/12V amps, and runtime chart across all ${count} verified stations.`,
+]);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: 'Power station runtime chart by wattage: 100W to full load',
+      description,
+      url: new URL(Astro.url.pathname, Astro.site).href,
+      author: { '@type': 'Organization', name: 'WattLibrary' },
+      publisher: { '@type': 'Organization', name: 'WattLibrary' },
+      datePublished: PUBLISHED,
+      dateModified: PUBLISHED,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: 'Runtime chart by wattage' },
+      ],
+    },
+  ],
+};
+
+const faq = [
+  {
+    q: 'What does it mean when a power station says 1,500W output and 1,070Wh capacity?',
+    a: 'Output watts (1,500W) tell you the heaviest appliance the inverter can power at one time — like how wide a faucet opens. Watt-hours (1,070Wh) tell you how much total energy the battery holds — like the size of the water tank. Pulling 1,500W continuously from a 1,070Wh station empties it in about 36 minutes after 85% inverter efficiency ((1,070 × 0.85) ÷ 1,500 = 0.60 hours). Pulling 100W from the exact same station lasts about 9 hours.',
+  },
+  {
+    q: 'How long does a power station last at full rated AC output?',
+    a: 'Most modern portable power stations have a higher continuous inverter rating (W) than their battery capacity (Wh) — for example, a 1,024Wh unit with an 1,800W inverter or a 268Wh unit with a 600W inverter. Running at 100% continuous rated output typically drains them in 22 to 55 minutes. Only heavy stations whose Wh rating equals or exceeds their AC watts (like a 4,096Wh / 4,000W pack) approach an hour at full throttle.',
+  },
+  {
+    q: 'How do I convert watts to amps on a 120V AC outlet vs a 12V DC car port?',
+    a: 'Use Amps = Watts ÷ Volts. On a 120V AC outlet, a 1,800W inverter delivers up to 15 amps (1,800 ÷ 120 = 15A) and a 1,500W inverter delivers 12.5 amps. On a 12V regulated DC cigarette-lighter socket, most stations cap output at 10 amps (~120–126W) — so an 8-amp 12V CPAP or 50–80W 12V heated blanket fits comfortably, while a 15-amp 12V tire inflator will trip the port.',
+  },
+  {
+    q: 'Why does a 150W refrigerator run much longer than a 150W TV or lamp?',
+    a: 'Because of duty cycle. A TV, gaming PC, space heater, or electric blanket draws steady power the entire time it is on, so you divide usable Wh by its running wattage. A refrigerator or chest freezer only runs its compressor roughly one-third of the day — so a 150W compressor averages ~50–60W over 24 hours, tripling your real-world runtime compared to its nameplate watts.',
+  },
+];
+---
+<Base {title} {description} {schema} ogType="article">
+  <nav class="crumbs"><a href="/guides/">Guides</a> › Runtime chart by wattage</nav>
+  <h1>Power station runtime chart: 100W to full continuous load</h1>
+  <p class="lead">
+    Spec sheets pair two different numbers — <strong>watts (W)</strong> and <strong>watt-hours (Wh)</strong> — and leave you
+    to do the math. Here is how they work together, how 120V AC and 12V DC amps limit what you can plug in, and exact
+    modeled runtimes from 100W up to full continuous load across all {count} verified models.
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><b>Wh × 0.85 ÷ W</b> AC runtime formula</div>
+    <div class="kpi"><b>Amps = W ÷ V</b> 120V AC vs 12V DC</div>
+    <div class="kpi"><b>{canRun1000.length} of {count}</b> sustain 1,000W AC</div>
+    <div class="kpi"><b>{formatSpan(fastestFullDrain.fullLoadHrs)}–{formatSpan(longestFullDrain.fullLoadHrs)}</b> span at 100% rated load</div>
+  </div>
+
+  <h2>Watts (W) vs Watt-Hours (Wh): the two numbers that matter</h2>
+  <p>
+    Every power station has two separate limits, and both must fit your appliance:
+  </p>
+  <ul>
+    <li><strong>Continuous AC output (W)</strong> is the speed limit — how much power the inverter can push right now. A 1,500W inverter can run a 1,000W microwave, a 750W space heater on low, or a 1,200W coffee maker, while a 300W inverter trips immediately on any of them.</li>
+    <li><strong>Battery capacity (Wh)</strong> is the fuel tank — how long the battery lasts before hitting 0%. After ~15% DC-to-AC conversion loss, a <strong>1,024Wh</strong> pack delivers roughly <strong>870Wh</strong> at the wall outlets: about <strong>8.7 hours at 100W</strong>, <strong>3.4 hours at 250W</strong>, <strong>1.7 hours at 500W</strong>, or <strong>52 minutes at 1,000W</strong>.</li>
+    <li><strong>Surge rating (W)</strong> is a 1–2 second buffer for motor and compressor startups (fridges, sump pumps, shop vacs). Always check continuous watts for heating/electronics and surge watts for motors.</li>
+  </ul>
+
+  <div class="note">
+    <b>Checking a specific load (like 415W, 750W, or multiple devices combined)?</b> Plug your exact wattage straight into our
+    <a href="/calculator/">interactive Runtime &amp; Solar Calculator</a> — it evaluates all {count} models live with both 85% AC and 95% 12V DC efficiency.
+  </div>
+
+  <h2>Modeled AC runtime by wattage ({count} models)</h2>
+  <p class="muted">
+    Sorted by battery capacity. Formula: <code>capacity_wh × 0.85 ÷ load_watts</code>, rounded down. Cells show "—" when the
+    load exceeds a station's continuous rated AC output (voltage-dropping boost modes are excluded so figures reflect full-power AC).
+  </p>
+
+  <div class="tbl tbl-sticky"><div class="tbl-scroll"><table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Capacity</th>
+        <th>Max AC (120V amps)</th>
+        <th>100 W</th>
+        <th>250 W</th>
+        <th>500 W</th>
+        <th>1,000 W</th>
+        <th>At max AC load</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={`/power-stations/${r.s.slug}/`}>{fullName(r.s)}</a></td>
+          <td><b>{r.s.capacity_wh.toLocaleString()} Wh</b></td>
+          <td>{r.s.ac_output_w.toLocaleString()} W <span class="muted">({r.maxAcAmps} A)</span></td>
+          {LOAD_COLUMNS.map((w) => (
+            <td>
+              {r.byLoad[w] !== null
+                ? formatSpan(r.byLoad[w])
+                : <span class="muted">—</span>}
+            </td>
+          ))}
+          <td><b>{formatSpan(r.fullLoadHrs)}</b> <span class="muted">@ {r.s.ac_output_w.toLocaleString()}W</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div></div>
+
+  <h2>120V AC amps vs 12V DC car-port amps</h2>
+  <p>
+    Appliance labels often list <strong>amps (A)</strong> instead of watts. Multiply <strong>Volts × Amps = Watts</strong> before
+    reading the table above:
+  </p>
+  <ul>
+    <li><strong>120V AC wall outlets:</strong> A 5A shop vac pulls ~600W; a 10A microwave pulls ~1,200W; a 12.5A space heater pulls ~1,500W. Note that a single standard North American 120V/15A receptacle caps out at <strong>1,800W (15A)</strong> — stations rated at 3,000W–6,000W deliver their full continuous output across multiple outlets or a 30A/50A RV/240V port.</li>
+    <li><strong>12V DC cigarette-lighter car port:</strong> Most portable power stations regulate the 12V car socket to <strong>10 amps (~120–126W max)</strong>. That handles a 12V heated blanket (40–75W), a 12V compressor cooler (35–60W), or a 12V CPAP converter (3–8A / 36–96W) while skipping the AC inverter for <strong>~95% efficiency</strong> instead of 85%.</li>
+    <li><strong>USB-C PD ports:</strong> Modern 100W–140W USB-C ports power laptops and Starlink Mini directly at ~95% DC efficiency with almost zero idle loss.</li>
+  </ul>
+
+  <h2>Steady draws vs cycling appliances</h2>
+  <p>
+    Before picking a column in the table, check whether your device runs continuously or cycles on and off:
+  </p>
+  <ul>
+    <li><strong>Steady draws (use the exact wattage column):</strong> TVs (~80–150W), desktop PCs (~150–300W), box fans (~40–70W), 12V heated blankets (~50–75W), <a href={GUIDE_URLS.starlink}>Starlink</a> (~25–55W), <a href={GUIDE_URLS.cpap}>CPAPs</a> (~40–85W), <a href={GUIDE_URLS.heater}>space heaters</a> (750–1,500W), and shop vacs (800–1,400W).</li>
+    <li><strong>Cycling loads (use 24h average draw, check surge separately):</strong> Full-size <a href={GUIDE_URLS.fridge}>refrigerators</a> (~60W 24h average, ~900W startup surge), chest freezers (~50W avg, ~800W surge), and 12V camping coolers (~15–30W avg in Eco mode).</li>
+  </ul>
+  {longest500 && (
+    <p>
+      For sustained mid-to-high wattage loads like a 500W sump-pump/furnace setup or workstation, the largest single-box station in
+      our database — the <a href={`/power-stations/${longest500.s.slug}/`}>{fullName(longest500.s)}</a> — sustains 500W for roughly
+      <b>{formatSpan(longest500.byLoad[500])}</b> on its internal battery alone, and even longer with expansion packs.
+    </p>
+  )}
+
+  <h2>FAQ</h2>
+  {faq.map((f) => (
+    <details class="faq">
+      <summary>{f.q}</summary>
+      <div>{f.a}</div>
+    </details>
+  ))}
+
+  <p style="margin-top:1.4rem;">
+    More guides: <a href={GUIDE_URLS.efficiency}>Inverter efficiency &amp; idle drain</a> · <a href={GUIDE_URLS.charging}>AC charging times</a> · <a href={GUIDE_URLS.home240v}>240V home backup &amp; expansion</a> · <a href={GUIDE_URLS.fridge}>Refrigerator</a> · <a href="/calculator/">Runtime Calculator →</a>
+  </p>
+
+  <div class="disclosure">
+    Capacity and continuous AC ratings verified ({db.updated}) from manufacturer documentation. All AC runtimes use WattLibrary's
+    uniform 85% inverter efficiency model (rounded down); very light loads under ~10% of inverter capacity lose additional runtime to AC standby draw.
+  </div>
+</Base>

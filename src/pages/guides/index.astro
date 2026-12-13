@@ -54,12 +54,24 @@ const guides = [
     blurb: `0–80% wall recharge speeds, implied circuit draw, 15A breaker limits, and generator/pass-through charging rules for all ${count} stations.`,
     tag: 'Recharging',
   },
+  {
+    url: GUIDE_URLS.wattage,
+    title: 'Runtime chart by wattage: 100W to full load',
+    blurb: `Exact modeled hours at 100W, 250W, 500W, 1,000W, and 100% continuous AC output plus 120V/12V amp math across all ${count} models.`,
+    tag: 'Wattage & amps',
+  },
+  {
+    url: GUIDE_URLS.home240v,
+    title: '240V split-phase & expandable home backup',
+    blurb: `Which stations deliver native 120/240V output from one unit and which models expand up to 26.9kWh for transfer-switch backup.`,
+    tag: 'Home backup',
+  },
 ];
 
 const title = 'Power Station Guides: Runtimes, Charging & Solar Math';
 const description = metaFromParts([
-  `${guides.length} worked guides built from ${count} verified power stations:`,
-  'fridges, CPAPs, Starlink, UPS, space heaters, solar MPPT, efficiency & AC charging.',
+  `${guides.length} worked guides across ${count} verified power stations:`,
+  'fridges, CPAPs, Starlink, UPS, heaters, wattage charts, 240V expansion & solar MPPT.',
 ]);
 
 const schema = {
